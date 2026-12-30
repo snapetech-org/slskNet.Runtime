@@ -1,3 +1,4 @@
+# ng-runner-policy: hybrid-capacity-v1
 name: Build and test
 
 
@@ -20,7 +21,7 @@ on:
         options: [ci]
         required: true
       runner_pool_tag:
-        description: Runner pool tag for manual or owner PR validation
+        description: Main push checks stay hosted. Private requests require a matching ephemeral JIT runner.
         type: choice
         options: [hosted, private]
         required: true
@@ -58,9 +59,10 @@ jobs:
       (github.event_name == 'workflow_dispatch' &&
       github.ref == 'refs/heads/main' &&
       inputs.action_tag == 'ci' &&
+      (inputs.runner_pool_tag == 'private' || (inputs.runner_pool_tag == 'hosted' && github.actor == 'snapetech')) &&
       ((github.actor == 'snapetech' && inputs.pr_number == '' && inputs.pr_sha == '' && inputs.target_run_id == '' && inputs.pr_author == '' && inputs.pr_repository == '') ||
        (github.actor == 'github-actions[bot]' && inputs.pr_number != '' && inputs.pr_sha != '' && inputs.target_run_id != '' && inputs.pr_author == 'snapetech' && inputs.pr_repository == github.repository)))
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.event_name == 'workflow_dispatch' && inputs.runner_pool_tag == 'private' && fromJSON(format('{{"group":"ng-shared-main-jit","labels":["self-hosted","linux","x64","ng-shared-main-slsknet.runtime","ng-main-run-{0}","gha-{0}-build"]}}', github.run_id)) || 'ubuntu-24.04' }}
     timeout-minutes: 30
     steps:
       - name: Checkout
@@ -128,7 +130,7 @@ jobs:
       github.event.pull_request.head.repo.id == github.repository_id &&
       github.event.pull_request.base.ref == 'main'
     timeout-minutes: 5
-    runs-on: ubuntu-24.04
+    runs-on: ${{ fromJSON(format('{{"group":"ng-shared-main-jit","labels":["self-hosted","linux","x64","ng-shared-main-packer","ng-main-run-{0}","gha-{0}-owner-pr-dispatcher"]}}', github.run_id)) }}
     permissions:
       actions: write
       contents: none
@@ -214,7 +216,7 @@ jobs:
       inputs.action_tag == 'ci' && inputs.runner_pool_tag == 'private' &&
       github.actor == 'github-actions[bot]'
     timeout-minutes: 5
-    runs-on: ubuntu-24.04
+    runs-on: ${{ fromJSON(format('{{"group":"ng-shared-main-jit","labels":["self-hosted","linux","x64","ng-shared-main-slsknet.runtime","ng-main-run-{0}","gha-{0}-owner-pr-reporter"]}}', github.run_id)) }}
     permissions:
       checks: write
       contents: none

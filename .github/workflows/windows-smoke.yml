@@ -1,3 +1,5 @@
+# packer-windows-jit-v1
+# ng-runner-policy: hybrid-capacity-v1
 name: Windows Smoke
 
 
@@ -25,7 +27,7 @@ on:
         options: [ci]
         required: true
       runner_pool_tag:
-        description: Runner pool tag for manual or owner PR validation
+        description: Main push checks stay hosted. Private requests require a matching ephemeral JIT runner.
         type: choice
         options: [hosted, private]
         required: true
@@ -63,10 +65,11 @@ jobs:
       (github.event_name == 'workflow_dispatch' &&
       github.ref == 'refs/heads/main' &&
       inputs.action_tag == 'ci' &&
+      (inputs.runner_pool_tag == 'private' || (inputs.runner_pool_tag == 'hosted' && github.actor == 'snapetech')) &&
       ((github.actor == 'snapetech' && inputs.pr_number == '' && inputs.pr_sha == '' && inputs.target_run_id == '' && inputs.pr_author == '' && inputs.pr_repository == '') ||
        (github.actor == 'github-actions[bot]' && inputs.pr_number != '' && inputs.pr_sha != '' && inputs.target_run_id != '' && inputs.pr_author == 'snapetech' && inputs.pr_repository == github.repository)))
     timeout-minutes: 120
-    runs-on: windows-2025
+    runs-on: ${{ github.event_name == 'workflow_dispatch' && inputs.runner_pool_tag == 'private' && fromJSON(format('{{"group":"packer-windows","labels":["self-hosted","Windows","X64","on-demand","packer-windows","slskNet.Runtime","gha-{0}-dotnet"]}}', github.run_id)) || 'windows-2025' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -100,7 +103,7 @@ jobs:
       github.event.pull_request.head.repo.id == github.repository_id &&
       github.event.pull_request.base.ref == 'main'
     timeout-minutes: 5
-    runs-on: ubuntu-24.04
+    runs-on: ${{ fromJSON(format('{{"group":"ng-shared-main-jit","labels":["self-hosted","linux","x64","ng-shared-main-packer","ng-main-run-{0}","gha-{0}-owner-pr-dispatcher"]}}', github.run_id)) }}
     permissions:
       actions: write
       contents: none
@@ -186,7 +189,7 @@ jobs:
       inputs.action_tag == 'ci' && inputs.runner_pool_tag == 'private' &&
       github.actor == 'github-actions[bot]'
     timeout-minutes: 5
-    runs-on: ubuntu-24.04
+    runs-on: ${{ fromJSON(format('{{"group":"ng-shared-main-jit","labels":["self-hosted","linux","x64","ng-shared-main-slsknet.runtime","ng-main-run-{0}","gha-{0}-owner-pr-reporter"]}}', github.run_id)) }}
     permissions:
       checks: write
       contents: none
