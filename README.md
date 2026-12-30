@@ -1,5 +1,16 @@
 # slskNet.Runtime
 
+<p align="center">
+  <a href="https://github.com/snapetech-org/slskNet.Runtime/actions/workflows/build.yml"><img src="https://github.com/snapetech-org/slskNet.Runtime/actions/workflows/build.yml/badge.svg" alt="Build and test status"></a>
+  <a href="https://github.com/snapetech-org/slskNet.Runtime/releases/latest"><img src="https://img.shields.io/github/v/release/snapetech-org/slskNet.Runtime?sort=date&amp;label=version&amp;color=007ec6" alt="Latest release"></a>
+  <a href="https://github.com/snapetech-org/slskNet.Runtime/releases/latest"><img src="https://img.shields.io/badge/NuGet-.nupkg-004880?logo=nuget&amp;logoColor=white" alt="NuGet .nupkg"></a>
+  <a href="https://github.com/snapetech-org/slskNet.Runtime/releases/latest"><img src="https://img.shields.io/badge/symbols-.snupkg-007ec6" alt="symbols .snupkg"></a>
+  <br>
+  <a href="https://github.com/jpdillingham/Soulseek.NET"><img src="https://img.shields.io/badge/base-Soulseek.NET-873aac" alt="base Soulseek.NET"></a>
+  <a href="#license"><img src="https://img.shields.io/badge/license-GPL--3.0%20%2B%20terms-de5a32" alt="license GPL-3.0 + terms"></a>
+  <a href="https://github.com/snapetech-org/slskNet.Runtime/issues"><img src="https://img.shields.io/badge/support-issues-5865F2?logo=github&amp;logoColor=white" alt="support issues"></a>
+</p>
+
 slskNet.Runtime is a slskdN-maintained .NET Standard runtime transport library for the Soulseek network.
 
 This is a modified version of Soulseek.NET. It is not maintained by, endorsed by, or affiliated with the Soulseek.NET project or its author(s).
