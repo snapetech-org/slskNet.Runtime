@@ -52,6 +52,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: check-windows-smoke-${{ github.event_name }}-${{ github.event.pull_request.number || inputs.pr_number || github.ref }}-${{ github.event.action == 'edited' && 'metadata' || 'code' }}-${{ inputs.action_tag || 'ci' }}-${{ inputs.runner_pool_tag || 'auto' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request_target' || github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref_type == 'branch') }}
+
 jobs:
   dotnet:
     if: >-
@@ -61,6 +65,7 @@ jobs:
       inputs.action_tag == 'ci' &&
       ((github.actor == 'snapetech' && inputs.pr_number == '' && inputs.pr_sha == '' && inputs.target_run_id == '' && inputs.pr_author == '' && inputs.pr_repository == '') ||
        (github.actor == 'github-actions[bot]' && inputs.pr_number != '' && inputs.pr_sha != '' && inputs.target_run_id != '' && inputs.pr_author == 'snapetech' && inputs.pr_repository == github.repository)))
+    timeout-minutes: 120
     runs-on: windows-2025
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -94,6 +99,7 @@ jobs:
       github.event.pull_request.head.repo.full_name == github.repository &&
       github.event.pull_request.head.repo.id == github.repository_id &&
       github.event.pull_request.base.ref == 'main'
+    timeout-minutes: 120
     runs-on: ubuntu-24.04
     permissions:
       actions: write
@@ -179,6 +185,7 @@ jobs:
       inputs.pr_author == 'snapetech' && inputs.pr_repository == github.repository &&
       inputs.action_tag == 'ci' && inputs.runner_pool_tag == 'private' &&
       github.actor == 'github-actions[bot]'
+    timeout-minutes: 120
     runs-on: ubuntu-24.04
     permissions:
       checks: write

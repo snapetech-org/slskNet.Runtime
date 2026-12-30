@@ -22,6 +22,7 @@ jobs:
   local-identity-leaks:
     if: >-
       github.event_name == 'workflow_dispatch' && inputs.action == 'scan' && inputs.runner_pool == 'private' && github.ref == 'refs/heads/main'
+    timeout-minutes: 60
     runs-on: ${{ fromJSON(format('{{"group":"ng-shared-main-jit","labels":["self-hosted","linux","x64","ng-shared-main-slsknet.runtime","ng-main-run-{0}","gha-{0}-local-identity-leaks"]}}', github.run_id)) }}
     steps:
       - name: Checkout
